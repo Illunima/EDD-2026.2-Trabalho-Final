@@ -76,6 +76,7 @@ public class OrdenacaoTopologica {
 	}
 
 	private boolean buscaEInsere(int chaveReq){
+		if (vazia()) { insereFim(chaveReq); return true; }
 		for ( Elo p = prim; p != null;  p = p.prox ) {
 			if (p.chave == chaveReq)
 				return false;
@@ -139,7 +140,7 @@ public class OrdenacaoTopologica {
 				buscaEInsere(x);
 				buscaEInsere(y);
 
-				// Retorna o item pedido
+				// Recupera o Elo na lista pedido
 				Elo predecessor = recuperaElo(x);
 				Elo sucessor = recuperaElo(y);
 
