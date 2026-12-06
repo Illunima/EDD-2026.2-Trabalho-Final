@@ -69,23 +69,19 @@ public class OrdenacaoTopologica {
 
 	private boolean insereFim(int chaveInserir) { // Atualizar numero de antecessores também
 		Elo aux = fim;
-		try {
-			fim = new Elo(chaveInserir, 0, null, new EloSuc());
-			aux.prox = fim;
-			n++;
-		} catch (OutOfMemoryError e) { return false; }
+		fim = new Elo(chaveInserir, 0, null, new EloSuc());
+		aux.prox = fim;
+		n++;
 		return true;
 	}
 
 	private boolean buscaEInsere(int chaveReq){
-		Elo p;
-		Elo ant = p;
-		for (p = prim; p != null; ant = p, p = p.prox) {
+		Elo p = prim;
+		for (; p != null;  p = p.prox) {
 			if (p.chave == chaveReq)
 				return false;
 		}
-		ant.prox = new Elo(chaveReq, 0, null, new EloSuc());
-		n++;
+		insereFim(chaveReq);
 		return true;
 	}
 
@@ -118,7 +114,7 @@ public class OrdenacaoTopologica {
 				if (simbolo.charAt(0) != '<') { throw new InputMismatchException(simbolo); }
 				int y = scan.nextInt();
 
-			// 				Essa parte toda provavelmente é redundante.
+				// 				Essa parte toda provavelmente é redundante.
 				if (vazia() == true) { // Se a lista estiver vazia, x e y são elementos novos.
 					prim = new Elo(x, 0, null, null);
 					n++;
@@ -142,13 +138,12 @@ public class OrdenacaoTopologica {
 
 
 				// Com os elementos inseridos, atualizar suas referências (numero de antecessores, e seus successores.
-				if ( predecessor != null ) {
-					if (successor != null) {
-						EloSuc aux = predecessor.listaSuc;
-						predecessor.listaSuc = new EloSuc(successor, aux);
 
-					}
-				}
+				EloSuc aux = predecessor.listaSuc;
+				predecessor.listaSuc = new EloSuc(successor, aux);
+
+
+
 
 			}
 
