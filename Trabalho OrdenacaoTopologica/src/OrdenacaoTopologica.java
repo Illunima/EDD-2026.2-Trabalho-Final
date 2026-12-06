@@ -76,12 +76,18 @@ public class OrdenacaoTopologica {
 	}
 
 	private boolean buscaEInsere(int chaveReq){
-		Elo p = prim;
-		for (; p != null;  p = p.prox) {
+		for ( Elo p = prim; p != null;  p = p.prox ) {
 			if (p.chave == chaveReq)
 				return false;
 		}
 		insereFim(chaveReq);
+		return true;
+	}
+
+	private boolean insereSucessor(Elo predecessor, Elo sucessor) {
+		EloSuc aux = predecessor.listaSuc;
+		predecessor.listaSuc =  new EloSuc(sucessor, aux);
+		sucessor.contador++;
 		return true;
 	}
 
@@ -109,13 +115,14 @@ public class OrdenacaoTopologica {
 		try {
 			Scanner scan = new Scanner(arquivoEntrada);
 			while (scan.hasNextLine()) {
-				int x = scan.nextInt();
-				String simbolo = scan.next();
+				// Guarda o que é lido em variáveis
+				int x = scan.nextInt(); // Predecessor
+				String simbolo = scan.next(); // Símbolo de precede
 				if (simbolo.charAt(0) != '<') { throw new InputMismatchException(simbolo); }
-				int y = scan.nextInt();
+				int y = scan.nextInt(); // Sucessor
 
 				// 				Essa parte toda provavelmente é redundante.
-				if (vazia() == true) { // Se a lista estiver vazia, x e y são elementos novos.
+				/*if (vazia() == true) { // Se a lista estiver vazia, x e y são elementos novos.
 					prim = new Elo(x, 0, null, null);
 					n++;
 
@@ -126,28 +133,19 @@ public class OrdenacaoTopologica {
 					prim.listaSuc = new EloSuc(prim.prox, null);
 					fim = prim.prox;
 					continue;
-				}
+				}*/
 
-				// Se o elemento não existir na lista, é inserido.
+				// Confere se o elemento existe na lista. Se não existe, é inserido.
 				buscaEInsere(x);
 				buscaEInsere(y);
 
 				// Retorna o item pedido
 				Elo predecessor = recuperaElo(x);
-				Elo successor = recuperaElo(y);
+				Elo sucessor = recuperaElo(y);
 
-
-				// Com os elementos inseridos, atualizar suas referências (numero de antecessores, e seus successores.
-
-				EloSuc aux = predecessor.listaSuc;
-				predecessor.listaSuc = new EloSuc(successor, aux);
-
-
-
-
+				// Atualizar os ponteiros: y é sucessor de x, atualizar a lista
+				insereSucessor(predecessor, sucessor);
 			}
-
-
 		} catch (FileNotFoundException e) {
 			throw new RuntimeException(e);
 		}
