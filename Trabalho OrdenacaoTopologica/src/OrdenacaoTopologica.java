@@ -155,6 +155,11 @@ public class OrdenacaoTopologica {
 	/* Método para impressão do estado atual da estrutura de dados. */
 	private void debug () {
 		/* Preencher. */
+		// Imprime a estrutura de dados atual.
+		for (Elo atual = prim; atual != null; atual = atual.prox){
+			System.out.println(atual.chave + " Predecessores: " + atual.contador + ", sucessores: " + atual.listaSuc.id.chave);
+		}
+
 	}
 
 	/* Método respons�vel por executar o algoritmo. */
