@@ -1,0 +1,37 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+
+# Arquivos compilados do Java
+*.class
+*.jar
+*.war
+
+# Pastas de saída (Build) de cada IDE
+bin/
+out/
+target/
+build/
+
+# Arquivos de configuração do Eclipse
+.project
+.classpath
+.settings/
+.metadata/
+
+# Arquivos de configuração do IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Arquivos de sistema operacional
+.DS_Store
+Thumbs.db
