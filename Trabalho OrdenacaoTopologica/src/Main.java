@@ -4,7 +4,7 @@ public class Main
 	{
 		OrdenacaoTopologica ord = new OrdenacaoTopologica();
 
-		String nomeEntrada = "teste.txt";
+		String nomeEntrada = "teste1.txt";
 
 		ord.realizaLeitura(nomeEntrada);
 
