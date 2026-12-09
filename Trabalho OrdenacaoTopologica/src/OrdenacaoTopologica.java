@@ -58,6 +58,10 @@ public class OrdenacaoTopologica {
 	/* Número de elementos na lista. */
 	private int n;
 
+	private boolean vazia() {
+		return prim == null;
+	}
+
 	private boolean busca(int chaveReq) {
 		Elo p;
 		for (p = prim; p != null; p = p.prox) {
@@ -67,12 +71,54 @@ public class OrdenacaoTopologica {
 		return false;
 	}
 
-	private boolean insereFim(int chaveInserir) { // Atualizar numero de antecessores também
-		Elo aux = fim;
-		fim = new Elo(chaveInserir, 0, null, new EloSuc());
-		aux.prox = fim;
+	private boolean remove(){
+		return false;
+	}
+
+	private boolean insereInicio(int chaveInserir){
+		if (vazia()) { // se a lista estiver vazia
+			prim =  new Elo(chaveInserir, 0, null, null);
+			fim = prim;
+			return true;
+		}
+
+		if ( recuperaElo(chaveInserir) == null) { // se a chave não existe
+			Elo aux = prim;
+			prim = new Elo(chaveInserir, 0, null, null);
+			prim.prox = aux;
+			n++;
+			return true;
+		}
+
+		Elo aux = prim;
+		prim = recuperaElo(chaveInserir);
+		prim.prox = aux;
 		n++;
 		return true;
+	}
+
+	private boolean insereFim(int chaveInserir) { // Atualizar numero de antecessores também
+		if (vazia()) {
+			fim = new Elo(chaveInserir, 0, null, null);
+			prim = fim;
+			return true;
+		}
+
+		if (recuperaElo(chaveInserir) == null) {
+			Elo aux = fim;
+			fim = new Elo(chaveInserir, 0, null, null);
+			aux.prox = fim;
+			n++;
+			return true;
+		}
+	}
+
+	private boolean busca(int chaveRec){
+
+	}
+
+	private boolean buscaSucessor(int id){
+
 	}
 
 	private boolean buscaEInsere(int chaveReq){
@@ -92,6 +138,11 @@ public class OrdenacaoTopologica {
 		return true;
 	}
 
+	private boolean removeSucessor(){
+
+		return false;
+	}
+
 	private Elo recuperaElo(int chave) {
 		Elo aux = prim;
 		while (chave != aux.chave) {
@@ -106,10 +157,6 @@ public class OrdenacaoTopologica {
 		n = 0;
 	}
 
-	private boolean vazia() {
-		return prim == null;
-	}
-
 	/* Método responsável pela leitura do arquivo de entrada. */
 	public void realizaLeitura(String nomeEntrada) {
 		File arquivoEntrada = new File(nomeEntrada);
@@ -121,20 +168,6 @@ public class OrdenacaoTopologica {
 				String simbolo = scan.next(); // Símbolo de precede
 				if (simbolo.charAt(0) != '<') { throw new InputMismatchException(simbolo); }
 				int y = scan.nextInt(); // Sucessor
-
-				// 				Essa parte toda provavelmente é redundante.
-				/*if (vazia() == true) { // Se a lista estiver vazia, x e y são elementos novos.
-					prim = new Elo(x, 0, null, null);
-					n++;
-
-					prim.prox = new Elo(y, 0, null, null);
-					n++;
-					prim.prox.contador++;
-
-					prim.listaSuc = new EloSuc(prim.prox, null);
-					fim = prim.prox;
-					continue;
-				}*/
 
 				// Confere se o elemento existe na lista. Se não existe, é inserido.
 				buscaEInsere(x);
@@ -155,11 +188,21 @@ public class OrdenacaoTopologica {
 	/* Método para impressão do estado atual da estrutura de dados. */
 	private void debug () {
 		// Imprime a estrutura de dados atual.
+		System.out.println("Debug");
 		for (Elo atual = prim; atual != null; atual = atual.prox){ // Percorre a lista
-			System.out.println(atual.chave + " Predecessores: " + atual.contador + ", sucessores: "); // Imprime
-			for (EloSuc sucessor = atual.listaSuc; sucessor != null; sucessor = sucessor.prox){ //Imprime a lista de sucessores
-				System.out.print(sucessor.id.chave + " ->");
-				if (sucessor.prox == null) { System.out.print(" NULL"); } // se o próximo elemento for NULL, imprimir no formato correto
+			System.out.print(atual.chave + " Predecessores: " + atual.contador + ", sucessores: "); // Imprime
+			if (atual.listaSuc == null) {
+				System.out.println("NULL");
+			}
+			else {
+				for (EloSuc sucessor = atual.listaSuc; sucessor != null; sucessor = sucessor.prox) { //Imprime a lista de sucessores
+					//System.out.print(sucessor.id.chave + " -> ");
+					if (sucessor != null) System.out.print(sucessor.id.chave + " -> ");
+					if (sucessor.prox == null) {
+						System.out.print("NULL \n");
+					} // se o próximo elemento for NULL, imprimir no formato correto
+					//if (sucessor != null) System.out.print(sucessor.id.chave + " -> ");
+				}
 			}
 		}
 	}
@@ -167,6 +210,46 @@ public class OrdenacaoTopologica {
 	/* Método respons�vel por executar o algoritmo. */
 	public boolean executa () {
 		/* Preencher. */
+		//debug();
+
+		/* busca elementos sem predecessores */
+		Elo p = prim; prim = null; // Guarda a lista atual na variável p, o prim é zerado
+		while( p != null ) { // enquanto existem elementos na lista p
+			Elo q = p; // guardar o elemento p na variavel q
+			p = q.prox; // p agora é o proximo elemento da sua lista
+			if (q.contador == 0) { // se o contador do elo atual for -
+				/* insere q na nova cadeia */
+				q.prox = prim;
+				prim = q;
+			}
+		}
+
+		Elo r;
+		for ( r =  prim; r != null; r = r.prox ) {
+			System.out.println(r.chave);
+			n--;
+			for ( EloSuc s = r.listaSuc; s != null; s = s.prox ) {
+				r.contador--;
+				if (r.contador == 0) {
+					insereFim(r.chave);
+				}
+				// remover elemento t da lista de sucessores de s
+			}
+			// remover r da lista
+		}
+		/*
+		para cada elemento q da lista de elementos com zero predecessores
+			imprimir a chave de q;
+			decrementar o número de elementos da lista (n);
+			para cada elemento t da lista de sucessores de q
+				decrementar o contador do predecessor de t
+				se o contador de t se tornar zero,
+					insere este elemento no fim da lista de elementos com zero predecessores
+				remover o elemento t da lista de sucessores de q
+			remover o elemento q da lista de elementos com zero predecessores
+		fim-para
+
+		 */
 
 		return false;
 	}
