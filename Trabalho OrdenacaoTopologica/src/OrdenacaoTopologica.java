@@ -175,7 +175,7 @@ public class OrdenacaoTopologica {
 			fim = eloInserir;
 			prim = fim;
 			fim.prox = null;
-			n++;
+			//n++;
 			return true;
 		}
 
@@ -184,7 +184,7 @@ public class OrdenacaoTopologica {
 		fim = eloInserir;
 		aux.prox = fim;
 		fim.prox = null;
-		n++;
+		//n++;
 		return true;
 
 		//return false;
@@ -326,20 +326,8 @@ public class OrdenacaoTopologica {
 			remove( semPredecessor.chave );
 		}
 
-		/*
-		para cada elemento q da lista de elementos com zero predecessores
-			imprimir a chave de q;
-			decrementar o número de elementos da lista (n);
-			para cada elemento t da lista de sucessores de q
-				decrementar o contador do predecessor de t
-				se o contador de t se tornar zero,
-					insere este elemento no fim da lista de elementos com zero predecessores
-				remover o elemento t da lista de sucessores de q
-			remover o elemento q da lista de elementos com zero predecessores
-		fim-para
-		 */
 		System.out.println();
-		return vazia();
+		return (n == 0);
 	}
 }
 
