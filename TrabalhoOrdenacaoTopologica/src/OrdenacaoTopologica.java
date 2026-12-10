@@ -1,3 +1,4 @@
+import java.io.EOFException;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.InputMismatchException;
@@ -68,10 +69,6 @@ public class OrdenacaoTopologica {
 			if (p.chave == chaveReq)
 				return true;
 		}
-		return false;
-	}
-	private boolean remove(Elo remover){
-
 		return false;
 	}
 
@@ -229,6 +226,7 @@ public class OrdenacaoTopologica {
 			Scanner scan = new Scanner(arquivoEntrada);
 			while (scan.hasNextLine()) {
 				// Guarda o que é lido em variáveis
+				if (!scan.hasNextInt()) { break; }
 				int x = scan.nextInt(); // Predecessor
 				String simbolo = scan.next(); // Símbolo de precede
 				if (simbolo.charAt(0) != '<') { throw new InputMismatchException(simbolo); }
@@ -250,7 +248,7 @@ public class OrdenacaoTopologica {
 		} catch (FileNotFoundException e) {
 			throw new RuntimeException(e);
 		}
-	}
+    }
 
 	/* Método para impressão do estado atual da estrutura de dados. */
 	private void debug () {
