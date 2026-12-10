@@ -4,13 +4,13 @@ public class Main
 	{
 		OrdenacaoTopologica ord = new OrdenacaoTopologica();
 
-		String nomeEntrada = "teste1.txt";
+		String nomeEntrada = "Trabalho OrdenacaoTopologica/src/EntradasTestes/teste1.txt";
 
 		ord.realizaLeitura(nomeEntrada);
 
 		if(!ord.executa())
-			System.out.println("O conjunto nao � parcialmente ordenado.");
+			System.out.println("O conjunto não é parcialmente ordenado.");
 		else
-			System.out.println("O conjunto � parcialmente ordenado.");
+			System.out.println("O conjunto é parcialmente ordenado.");
 	}
 }
