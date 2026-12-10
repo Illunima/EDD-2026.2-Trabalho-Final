@@ -62,38 +62,94 @@ public class OrdenacaoTopologica {
 		return prim == null;
 	}
 
-	private boolean busca(int chaveReq) {
-		Elo p;
-		for (p = prim; p != null; p = p.prox) {
+	private boolean busca(int chaveReq){
+		if (vazia()) { return false; }
+		for ( Elo p = prim; p != null;  p = p.prox ) {
 			if (p.chave == chaveReq)
 				return true;
 		}
 		return false;
 	}
+	private boolean remove(Elo remover){
 
-	private boolean remove(){
 		return false;
 	}
 
-	private boolean insereInicio(int chaveInserir){
+	public boolean remove(int chaveRem) {
+		Elo p;
+		Elo ant = null; /* Refer�ncia para anterior. */
+
+		for(p = prim; ((p != null) && (p.chave != chaveRem)); p = p.prox)
+			ant = p;
+
+		/* Se p � null, ent�o n�o encontrou elemento. */
+		if (p == null)
+			return false;
+
+		if (n == 1){
+			prim = null;
+			fim = null;
+		}
+		else if (p == prim) {
+			prim = prim.prox; /* Remove elemento do in�cio. */
+		}
+		else if (p == fim) {
+			fim = ant;
+			ant.prox = null;
+		}
+		else {
+			ant.prox = p.prox;/* Remove elemento do meio. */
+		}
+		n--;
+
+		/* Remove a �ltima refer�ncia para o elo a ser removido. Dessa forma,
+		 * o Garbage Collector ir� liberar essa mem�ria. */
+		p = null;
+
+		return true;
+	}
+
+	public boolean removeSucessor(Elo inicio, int chaveRem)
+	{
+		EloSuc p;
+		EloSuc ant = null; /* Refer�ncia para anterior. */
+
+		for(p = inicio.listaSuc; ((p != null) && (p.id.chave != chaveRem)); p = p.prox)
+			ant = p;
+
+		/* Se p � null, ent�o n�o encontrou elemento. */
+		if (p == null)
+			return false;
+
+		if (p == inicio.listaSuc) {
+			/* Remove elemento do in�cio. */
+			inicio.listaSuc = (p.prox != null) ? p.prox : null;
+		}
+		else {
+			ant.prox = p.prox;/* Remove elemento do meio. */
+		}
+
+		/* Remove a �ltima refer�ncia para o elo a ser removido. Dessa forma,
+		 * o Garbage Collector ir� liberar essa mem�ria. */
+		p = null;
+
+		return true;
+	}
+
+	private boolean insereInicio(Elo x){ // para o executa
 		if (vazia()) { // se a lista estiver vazia
-			prim =  new Elo(chaveInserir, 0, null, null);
+			prim = x;
+			prim.prox = null;
 			fim = prim;
 			return true;
 		}
 
-		if ( recuperaElo(chaveInserir) == null) { // se a chave não existe
-			Elo aux = prim;
-			prim = new Elo(chaveInserir, 0, null, null);
-			prim.prox = aux;
-			n++;
-			return true;
-		}
+		//x.prox = prim;
+		//prim = x;
 
 		Elo aux = prim;
-		prim = recuperaElo(chaveInserir);
+		prim = x;
 		prim.prox = aux;
-		n++;
 		return true;
 	}
 
@@ -101,25 +157,39 @@ public class OrdenacaoTopologica {
 		if (vazia()) {
 			fim = new Elo(chaveInserir, 0, null, null);
 			prim = fim;
-			return true;
-		}
-
-		if (recuperaElo(chaveInserir) == null) {
-			Elo aux = fim;
-			fim = new Elo(chaveInserir, 0, null, null);
-			aux.prox = fim;
 			n++;
 			return true;
 		}
+
+		Elo aux = fim;
+		fim = new Elo(chaveInserir, 0, null, null);
+		aux.prox = fim;
+		n++;
+		return true;
+
+		//return false;
 	}
 
-	private boolean busca(int chaveRec){
+	private boolean insereFim(Elo eloInserir) { // Atualizar numero de antecessores também
+		if (vazia()) {
+			fim = eloInserir;
+			prim = fim;
+			fim.prox = null;
+			n++;
+			return true;
+		}
 
+
+		Elo aux = fim;
+		fim = eloInserir;
+		aux.prox = fim;
+		fim.prox = null;
+		n++;
+		return true;
+
+		//return false;
 	}
 
-	private boolean buscaSucessor(int id){
-
-	}
 
 	private boolean buscaEInsere(int chaveReq){
 		if (vazia()) { insereFim(chaveReq); return true; }
@@ -136,11 +206,6 @@ public class OrdenacaoTopologica {
 		predecessor.listaSuc =  new EloSuc(sucessor, aux);
 		sucessor.contador++;
 		return true;
-	}
-
-	private boolean removeSucessor(){
-
-		return false;
 	}
 
 	private Elo recuperaElo(int chave) {
@@ -172,6 +237,8 @@ public class OrdenacaoTopologica {
 				// Confere se o elemento existe na lista. Se não existe, é inserido.
 				buscaEInsere(x);
 				buscaEInsere(y);
+				//if (!busca(x)){ insereFim(x); }
+				//if (!busca(y)){ insereInicio(x); }
 
 				// Recupera o Elo na lista pedido
 				Elo predecessor = recuperaElo(x);
@@ -209,34 +276,56 @@ public class OrdenacaoTopologica {
 
 	/* Método respons�vel por executar o algoritmo. */
 	public boolean executa () {
-		/* Preencher. */
-		//debug();
+		debug();
 
-		/* busca elementos sem predecessores */
-		Elo p = prim; prim = null; // Guarda a lista atual na variável p, o prim é zerado
-		while( p != null ) { // enquanto existem elementos na lista p
-			Elo q = p; // guardar o elemento p na variavel q
-			p = q.prox; // p agora é o proximo elemento da sua lista
-			if (q.contador == 0) { // se o contador do elo atual for -
-				/* insere q na nova cadeia */
-				q.prox = prim;
-				prim = q;
+		System.out.println();
+
+		//			Procura os elos iniciais do grafo
+		Elo listaAdj = prim; // Guarda a lista atual na variável
+		prim = null; fim = null; // O prim e o fim são zerados, a estrutura é esvaziada
+
+		//			Busca elementos sem predecessores
+		while( listaAdj != null ) { // enquanto existem elementos na lista, nós a percorremos
+			Elo listaAux = listaAdj; // Elemento sendo visto atualmente é guardado nesta variável
+			listaAdj = listaAux.prox; // A variável agora é o próximo elemento de sua lista.
+			//listaAux = listaAux.prox;
+
+			if (listaAux.contador == 0) { // se o contador do elo atual for 0, ele é inserido
+				// 		insere q na nova cadeia, no início.
+				insereInicio(listaAux);
 			}
 		}
 
-		Elo r;
-		for ( r =  prim; r != null; r = r.prox ) {
-			System.out.println(r.chave);
-			n--;
-			for ( EloSuc s = r.listaSuc; s != null; s = s.prox ) {
-				r.contador--;
-				if (r.contador == 0) {
-					insereFim(r.chave);
+		/*
+		busca elementos sem predecessores
+		p = prim; prim = NULL;
+		WHILE p # NULL DO
+		q = p;
+		p = q->prox;
+		IF q->contador == 0 THEN
+		// insere q na nova cadeia
+		q->prox = prim;
+		prim = q;
+		END END
+		*/
+
+ 			for (Elo semPredecessor = prim; semPredecessor != null; semPredecessor = semPredecessor.prox ) { // percorre a lista dos elos sem predecessores
+			System.out.print(semPredecessor.chave + " ");
+			// n--;
+			for ( EloSuc s = semPredecessor.listaSuc; s != null ; s = s.prox ) { // percorre a lista de sucessores do elo sem predecessor
+				s.id.contador--; // decrementa os seus contadores
+
+				if (s.id.contador == 0) { // se o contador da lista de sucessores é igual a 0, adicionar na lista de não sucessores
+					insereFim( s.id );
+					// remover elemento t da lista de sucessores de s
+					removeSucessor( semPredecessor, s.id.chave );
 				}
-				// remover elemento t da lista de sucessores de s
+				if (s.id == null) { break; }
 			}
 			// remover r da lista
+			remove( semPredecessor.chave );
 		}
+
 		/*
 		para cada elemento q da lista de elementos com zero predecessores
 			imprimir a chave de q;
@@ -248,9 +337,9 @@ public class OrdenacaoTopologica {
 				remover o elemento t da lista de sucessores de q
 			remover o elemento q da lista de elementos com zero predecessores
 		fim-para
-
 		 */
-
-		return false;
+		System.out.println();
+		return vazia();
 	}
 }
+
